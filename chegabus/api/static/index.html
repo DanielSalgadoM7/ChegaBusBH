@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3d6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>ChegaBus BH</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ChegaBus BH</h1>
+  <button id="aiBadge" class="badge" type="button" aria-expanded="false" aria-controls="aiTip">⚠ Estimativa por IA</button>
+  <p id="aiTip" role="note" hidden>Os horários e a lotação são estimativas produzidas por Inteligência Artificial e sujeitas a variações de trânsito. Não são garantia de horário.</p>
+</header>
+<main>
+  <section aria-label="Buscar parada">
+    <label for="q">Endereço ou número da parada</label>
+    <div class="row">
+      <input id="q" type="search" autocomplete="off" placeholder="Ex.: Av. Afonso Pena, 1000">
+      <button id="btnBuscar" type="button">Buscar</button>
+    </div>
+    <button id="btnGeo" type="button" class="secondary">📍 Usar minha localização</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <ul id="stops" class="list"></ul>
+  </section>
+  <section id="detail" hidden aria-label="Previsões">
+    <h2 id="stopName"></h2>
+    <p id="lines" class="small"></p>
+    <p id="fallback" class="fallback" hidden>Horário Programado (Sem Tempo Real)</p>
+    <ul id="preds" class="list"></ul>
+    <p id="updated" class="small"></p>
+  </section>
+</main>
+<footer><a href="#" id="aboutLink">Sobre</a> · Fonte: Portal de Dados Abertos da PBH (BHTRANS). Sem login; sua localização não é guardada.</footer>
+<script src="app.js"></script>
+</body>
+</html>

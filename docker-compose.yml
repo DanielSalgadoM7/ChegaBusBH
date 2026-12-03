@@ -1,0 +1,52 @@
+x-common: &common
+  image: ghcr.io/${GH_OWNER:-owner}/chegabus:${TAG:-latest}
+  build: .
+  restart: always
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg2://chegabus:${PG_PASSWORD}@db:5432/chegabus
+    REDIS_URL: redis://redis:6379/0
+    REGISTRY_DIR: /registry
+  volumes: ["registry:/registry"]
+  depends_on: [db, redis]
+services:
+  api:
+    <<: *common
+    ports: ["127.0.0.1:8000:8000"]       # exposta só ao Cloudflare Tunnel
+  worker-ingestao:
+    <<: *common
+    command: python -m chegabus.ingestion
+  worker-ia:
+    <<: *common
+    command: python -m chegabus.inference
+  jobs:                                   # GTFS diário, monitoramento diário, retreino semanal (dom 03:00)
+    <<: *common
+    command: python -m chegabus.jobs.scheduler
+  db:
+    image: postgis/postgis:16-3.4
+    restart: always
+    environment: {POSTGRES_USER: chegabus, POSTGRES_PASSWORD: "${PG_PASSWORD}", POSTGRES_DB: chegabus}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+    restart: always
+  cloudflared:                            # Tunnel: HTTPS/WAF/rate limit sem abrir portas na VM
+    image: cloudflare/cloudflared:latest
+    restart: always
+    command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN}
+    depends_on: [api]
+  prometheus:
+    image: prom/prometheus:latest
+    restart: always
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "promdata:/prometheus"]
+  grafana:
+    image: grafana/grafana:latest
+    restart: always
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["grafdata:/var/lib/grafana"]
+  # Homologação: docker compose -p chegabus-hml --profile hml up  (PBH_REALTIME_URL=http://pbh-sim:9000/tempo-real.csv)
+  pbh-sim:
+    <<: *common
+    profiles: ["hml"]
+    command: uvicorn chegabus.simulator.pbh_server:create_sim_app --factory --port 9000 --host 0.0.0.0
+volumes: {registry: {}, pgdata: {}, promdata: {}, grafdata: {}}
