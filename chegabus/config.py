@@ -17,11 +17,11 @@ class Settings:
     registry_dir: str = field(default_factory=lambda: _env("REGISTRY_DIR", "registry"))
     regionais_csv: str = field(default_factory=lambda: _env("REGIONAIS_CSV", ""))
     # Fontes PBH 
-    pbh_realtime_url: str = field(default_factory=lambda: _env("PBH_REALTIME_URL"))
-    pbh_gtfs_url: str = field(default_factory=lambda: _env("PBH_GTFS_URL"))
-    pbh_line_map_url: str = field(default_factory=lambda: _env("PBH_LINE_MAP_URL"))
-    pbh_boarding_url: str = field(default_factory=lambda: _env("PBH_BOARDING_URL"))
-    pbh_survey_url: str = field(default_factory=lambda: _env("PBH_SURVEY_URL"))
+    pbh_realtime_url: str = field(default_factory=lambda: _env("https://temporeal.pbh.gov.br?param=C"))
+    pbh_gtfs_url: str = field(default_factory=lambda: _env("PBH_GTFS_URL")) # descontinuado no site
+    pbh_line_map_url: str = field(default_factory=lambda: _env("bhtrans_bdlinha.csv"))
+    pbh_boarding_url: str = field(default_factory=lambda: _env("PBH_BOARDING_URL")) # não vou implementar agora
+    pbh_survey_url: str = field(default_factory=lambda: _env("PBH_SURVEY_URL")) # não vou implementar agora
     http_timeout_s: float = 8.0
     # ciclos e tolerâncias
     ingest_interval_s: int = 20           
